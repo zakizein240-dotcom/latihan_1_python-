@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<title>Smart Finance</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--text:#1e293b;--mute:#64748b;--line:#e2e8f0;--dark:#172554;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--field:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--mute:#94a3b8;--line:#334155;--field:#0f172a;--blue:#60a5fa;--green:#4ade80;--red:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--mute:#94a3b8;--line:#334155;--field:#0f172a;--blue:#60a5fa;--green:#4ade80;--red:#f87171;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#172554;color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:22px;letter-spacing:.5px}header p{margin:2px 0 0;font-size:12px;opacity:.8}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sum .card{margin:0}.sum .main{grid-column:1/-1}
+.sum small{display:block;color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.5px}
+.sum b{font-size:20px}.main b{font-size:26px;color:var(--blue)}
+.inc{color:var(--green)}.exp{color:var(--red)}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--text);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:8px;padding:11px 14px;font:inherit;font-weight:700;color:#fff;background:var(--blue);cursor:pointer}
+button.gray{background:var(--line);color:var(--text)}button.red{background:var(--red);color:#fff}button.green{background:#16a34a}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.btns button{flex:1;min-width:90px}
+.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tx:first-child{border-top:0}.tx small{color:var(--mute);display:block}.tx .r{text-align:right;white-space:nowrap}
+.tx .act{margin-top:4px}.tx .act button{padding:4px 10px;font-size:12px;margin-left:4px}
+.empty{color:var(--mute);text-align:center;padding:18px 0}
+.bar{height:22px;border-radius:6px;margin:4px 0 10px;color:#fff;font-size:12px;line-height:22px;padding:0 8px;min-width:4px;white-space:nowrap}
+.pie{width:160px;height:160px;border-radius:50%;margin:8px auto}
+.leg div{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}.leg i{width:12px;height:12px;border-radius:3px;flex:none}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+#modal[hidden]{display:none}#modal .box{background:var(--card);border-radius:12px;padding:18px;max-width:340px;width:100%}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#172554;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><h1>SMART FINANCE</h1><p>Pencatat keuangan pribadi</p></header>
+<main>
+<div class="sum">
+  <div class="card main"><small>TOTAL SALDO</small><b id="sSaldo">Rp 0</b></div>
+  <div class="card"><small>PEMASUKAN</small><b class="inc" id="sIn">Rp 0</b></div>
+  <div class="card"><small>PENGELUARAN</small><b class="exp" id="sOut">Rp 0</b></div>
+</div>
+
+<div class="card" id="formCard">
+  <h2 id="formTitle">Tambah Transaksi</h2>
+  <div class="row">
+    <div><label for="fType">Jenis</label><select id="fType"><option>Pemasukan</option><option>Pengeluaran</option></select></div>
+    <div><label for="fCat">Kategori</label><select id="fCat"></select></div>
+  </div>
+  <div class="row">
+    <div><label for="fAmt">Jumlah (Rp)</label><input id="fAmt" type="text" inputmode="numeric" placeholder="0"></div>
+    <div><label for="fDate">Tanggal</label><input id="fDate" type="date"></div>
+  </div>
+  <label for="fDesc">Keterangan</label><input id="fDesc" type="text" placeholder="Opsional">
+  <div class="btns"><button id="bSave">+ Simpan</button><button id="bReset" class="gray">Batal</button></div>
+</div>
+
+<div class="card">
+  <h2>Riwayat Transaksi</h2>
+  <input id="qSearch" type="search" placeholder="Cari kategori atau keterangan…">
+  <div class="row" style="margin-top:8px">
+    <select id="qType"><option value="">Semua jenis</option><option>Pemasukan</option><option>Pengeluaran</option></select>
+    <select id="qMonth"></select>
+  </div>
+  <div id="list" style="margin-top:8px"></div>
+</div>
+
+<div class="card" id="chartCard">
+  <h2>Grafik</h2>
+  <div id="chart"></div>
+</div>
+
+<div class="card">
+  <h2>Data</h2>
+  <div class="tools">
+    <button id="bExp" class="green">Ekspor CSV</button>
+    <button id="bImp">Impor CSV</button>
+    <button id="bWipe" class="red">Reset</button>
+  </div>
+  <textarea id="csv" rows="5" placeholder="Hasil ekspor muncul di sini. Untuk impor, tempel isi CSV di sini atau pilih file di bawah, lalu tekan Impor CSV."></textarea>
+  <label for="csvFile">Atau pilih file CSV</label>
+  <input id="csvFile" type="file" accept=".csv,text/csv,text/plain">
+</div>
+</main>
+
+<div id="modal" hidden><div class="box"><p id="mt"></p><div class="btns"><button id="mNo" class="gray">Batal</button><button id="mYes" class="red">Ya</button></div></div></div>
+<div id="toast"></div>
+
+<script>
+const CATS={Pemasukan:["Gaji","Uang Saku","Bonus","Lainnya"],Pengeluaran:["Makanan","Transportasi","Pendidikan","Belanja","Tagihan","Hiburan","Kesehatan","Lainnya"]};
+const COL=["#2563eb","#f97316","#16a34a","#dc2626","#8b5cf6","#eab308","#06b6d4","#ec4899"];
+const KEY="smartfinance.tx";
+const $=id=>document.getElementById(id);
+let tx=[],editId=null,mem=null;
+
+function load(){try{tx=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){tx=mem||[]}if(!Array.isArray(tx))tx=[]}
+function save(){mem=tx;try{localStorage.setItem(KEY,JSON.stringify(tx))}catch(e){}}
+const rp=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2000)}
+function ask(t,ok){$("mt").textContent=t;$("modal").hidden=false;$("mYes").onclick=()=>{$("modal").hidden=true;ok()};$("mNo").onclick=()=>{$("modal").hidden=true}}
+
+function fillCats(sel){$("fCat").innerHTML=CATS[$("fType").value].map(c=>"<option>"+c+"</option>").join("");if(sel)$("fCat").value=sel}
+function resetForm(){editId=null;$("fType").value="Pemasukan";fillCats();$("fAmt").value="";$("fDesc").value="";$("fDate").value=today();$("bSave").textContent="+ Simpan";$("formTitle").textContent="Tambah Transaksi"}
+
+function saveForm(){
+  const amt=parseFloat(String($("fAmt").value).replace(/\./g,"").replace(",","."));
+  const date=$("fDate").value;
+  if(!amt||amt<=0)return toast("Jumlah harus berupa angka lebih dari 0");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast("Tanggal belum diisi");
+  const o={date,type:$("fType").value,cat:$("fCat").value,desc:$("fDesc").value.trim(),amt};
+  if(editId){const t=tx.find(x=>x.id===editId);if(t)Object.assign(t,o);toast("Perubahan disimpan")}
+  else{tx.push({id:(tx.reduce((m,x)=>Math.max(m,x.id),0))+1,...o});toast("Transaksi disimpan")}
+  save();resetForm();render();
+}
+
+function monthOpts(){
+  const cur=$("qMonth").value,ms=[...new Set(tx.map(t=>t.date.slice(0,7)))].sort().reverse();
+  $("qMonth").innerHTML='<option value="">Semua bulan</option>'+ms.map(m=>"<option>"+m+"</option>").join("");
+  if(ms.includes(cur))$("qMonth").value=cur;
+}
+
+function render(){
+  const inc=tx.filter(t=>t.type==="Pemasukan").reduce((a,t)=>a+t.amt,0);
+  const out=tx.filter(t=>t.type==="Pengeluaran").reduce((a,t)=>a+t.amt,0);
+  $("sIn").textContent=rp(inc);$("sOut").textContent=rp(out);$("sSaldo").textContent=rp(inc-out);
+  monthOpts();
+  const q=$("qSearch").value.toLowerCase(),ty=$("qType").value,mo=$("qMonth").value;
+  const rows=tx.filter(t=>(!ty||t.type===ty)&&(!mo||t.date.startsWith(mo))&&(!q||(t.cat+" "+t.desc+" "+t.date).toLowerCase().includes(q)))
+    .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $("list").innerHTML=rows.length?rows.map(t=>{
+    const c=t.type==="Pemasukan"?"inc":"exp",s=t.type==="Pemasukan"?"+":"−";
+    return '<div class="tx"><div><b>'+esc(t.cat)+'</b><small>'+t.date+(t.desc?" · "+esc(t.desc):"")+'</small></div>'+
+      '<div class="r"><b class="'+c+'">'+s+" "+rp(t.amt)+'</b><div class="act"><button class="gray" data-e="'+t.id+'">Edit</button><button class="red" data-d="'+t.id+'">Hapus</button></div></div></div>'}).join(""):'<div class="empty">Belum ada transaksi</div>';
+  chart(inc,out);
+}
+
+function chart(inc,out){
+  const mx=Math.max(inc,out,1),by={};
+  tx.filter(t=>t.type==="Pengeluaran").forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amt);
+  const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  let h='<div class="bar" style="width:'+Math.max(inc/mx*100,2)+'%;background:var(--green)">Pemasukan '+rp(inc)+'</div>'+
+        '<div class="bar" style="width:'+Math.max(out/mx*100,2)+'%;background:var(--red)">Pengeluaran '+rp(out)+'</div>';
+  if(cats.length){
+    let a=0;const parts=cats.map(([k,v],i)=>{const s=a;a+=v/out*100;return COL[i%COL.length]+" "+s+"% "+a+"%"});
+    h+='<h2 style="margin-top:14px">Pengeluaran per kategori</h2><div class="pie" style="background:conic-gradient('+parts.join(",")+')"></div><div class="leg">'+
+      cats.map(([k,v],i)=>'<div><i style="background:'+COL[i%COL.length]+'"></i>'+esc(k)+" · "+rp(v)+" ("+(v/out*100).toFixed(1).replace(".",",")+"%)</div>").join("")+"</div>";
+  }else h+='<div class="empty">Belum ada pengeluaran</div>';
+  $("chart").innerHTML=h;
+}
+
+function toCSV(){
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  return "ID,Tanggal,Jenis,Kategori,Keterangan,Jumlah\n"+[...tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)
+    .map(t=>[t.id,t.date,t.type,q(t.cat),q(t.desc),t.amt].join(",")).join("\n");
+}
+function parseCSV(s){
+  s=s.replace(/^\uFEFF/,"");const rows=[];let r=[],f="",q=false;
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===","){r.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&s[i+1]==="\n")i++;r.push(f);f="";if(r.some(x=>x!==""))rows.push(r);r=[]}
+    else f+=c}
+  r.push(f);if(r.some(x=>x!==""))rows.push(r);return rows;
+}
+function importCSV(){
+  const rows=parseCSV($("csv").value.trim());
+  if(rows.length<2)return toast("Tidak ada data CSV untuk diimpor");
+  let n=0,mx=tx.reduce((m,x)=>Math.max(m,x.id),0);
+  rows.slice(1).forEach(r=>{
+    const [,date,type,cat,desc,amt]=r,a=parseFloat(amt);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!CATS[type]||!(a>0))return;
+    if(tx.some(t=>t.date===date&&t.type===type&&t.cat===cat&&t.desc===(desc||"")&&t.amt===a))return;
+    tx.push({id:++mx,date,type,cat:cat||"Lainnya",desc:desc||"",amt:a});n++});
+  save();render();toast(n+" transaksi diimpor");
+}
+
+$("fType").onchange=()=>fillCats();
+$("bSave").onclick=saveForm;$("bReset").onclick=resetForm;
+["qSearch","qType","qMonth"].forEach(i=>$(i).oninput=render);
+$("list").onclick=e=>{
+  const ed=e.target.dataset.e,de=e.target.dataset.d;
+  if(ed){const t=tx.find(x=>x.id==ed);if(!t)return;editId=t.id;$("fType").value=t.type;fillCats(t.cat);$("fAmt").value=t.amt;$("fDate").value=t.date;$("fDesc").value=t.desc;
+    $("bSave").textContent="Simpan Perubahan";$("formTitle").textContent="Edit Transaksi";$("formCard").scrollIntoView({behavior:"smooth"})}
+  if(de)ask("Hapus transaksi ini?",()=>{tx=tx.filter(x=>x.id!=de);save();if(editId==de)resetForm();render();toast("Transaksi dihapus")});
+};
+$("bExp").onclick=()=>{$("csv").value=toCSV();$("csv").select();try{navigator.clipboard.writeText($("csv").value).then(()=>toast("CSV disalin ke papan klip"),()=>toast("Salin teks CSV secara manual"))}catch(e){toast("Salin teks CSV secara manual")}};
+$("bImp").onclick=importCSV;
+$("csvFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("csv").value=r.result;toast("File dibaca. Tekan Impor CSV")};r.readAsText(f)};
+$("bWipe").onclick=()=>{if(!tx.length)return toast("Tidak ada data untuk direset");
+  ask("Semua "+tx.length+" transaksi akan dihapus permanen. Lanjutkan?",()=>ask("Data tidak bisa dikembalikan. Yakin menghapus semuanya?",()=>{tx=[];save();resetForm();render();toast("Semua data direset")}))};
+
+load();resetForm();render();
+</script>
+</body>
+</html>
